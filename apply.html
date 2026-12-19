@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA — Application</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --bg:#05070a;
+    --surface:#0c1117;
+    --surface-2:#111823;
+    --ink:#f4f7fb;
+    --muted:#8a95a8;
+    --line:#1c2532;
+    --teal:#00d4aa;
+    --teal-dark:#00a988;
+    --teal-soft:rgba(0,212,170,0.1);
+    --silver:#c8d3e0;
+    --red:#ff5c7a;
+  }
+  html,body{height:100%;}
+  body{
+    font-family:'DM Sans',sans-serif;
+    background:var(--bg);color:var(--ink);
+    min-height:100vh;overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-0.01em;
+  }
+
+  .nav{
+    padding:14px 32px;
+    display:flex;justify-content:space-between;align-items:center;
+    background:var(--surface);border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:100;
+  }
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{
+    width:36px;height:36px;border-radius:10px;
+    background:linear-gradient(135deg,var(--teal),#00b894);
+    display:flex;align-items:center;justify-content:center;
+    color:#00251c;font-family:'Syne',sans-serif;
+    font-size:17px;font-weight:800;
+    box-shadow:0 0 20px rgba(0,212,170,0.35);
+  }
+  .brand-name{
+    font-family:'Syne',sans-serif;
+    font-size:19px;font-weight:800;letter-spacing:0.08em;
+  }
+  .back{font-size:12.5px;color:var(--muted);text-decoration:none;font-weight:500;}
+  .back:hover{color:var(--teal);}
+
+  .live-preview{
+    background:linear-gradient(135deg,rgba(0,212,170,0.08),rgba(0,212,170,0.02));
+    border-bottom:1px solid var(--line);
+    padding:12px 32px;
+    display:flex;gap:26px;align-items:center;
+    overflow-x:auto;
+    position:sticky;top:64px;z-index:99;
+    font-size:12px;
+  }
+  .live-preview::-webkit-scrollbar{height:0;}
+  .lp-item{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--muted);font-weight:500;}
+  .lp-item .lp-label{
+    font-size:10px;text-transform:uppercase;
+    letter-spacing:0.15em;color:var(--teal);font-weight:700;
+  }
+  .lp-item .lp-value{
+    color:var(--ink);font-weight:600;
+    max-width:180px;overflow:hidden;text-overflow:ellipsis;font-size:12px;
+  }
+  .lp-item .lp-value.empty{color:#3a4658;font-style:italic;font-weight:400;}
+  .lp-item .lp-dot{width:6px;height:6px;border-radius:50%;background:#2a3546;}
+  .lp-item .lp-dot.ok{background:var(--teal);box-shadow:0 0 6px var(--teal);}
+
+  .progress-bar{
+    background:var(--surface);
+    padding:14px 32px;
+    display:flex;justify-content:center;align-items:center;gap:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .progress-step{
+    display:flex;align-items:center;gap:7px;
+    font-size:11px;font-weight:600;color:var(--muted);
+    padding:6px 14px;border-radius:999px;
+    transition:all .2s;
+    letter-spacing:0.08em;text-transform:uppercase;
+  }
+  .progress-step .num{
+    width:22px;height:22px;border-radius:50%;
+    background:#1a2332;color:#5a6678;
+    display:flex;align-items:center;justify-content:center;
+    font-size:10.5px;font-weight:700;
+  }
+  .progress-step.active{background:var(--teal-soft);color:var(--teal);}
+  .progress-step.active .num{background:var(--teal);color:#00251c;}
+  .progress-step.done{color:var(--teal);}
+  .progress-step.done .num{background:var(--teal);color:#00251c;}
+
+  .wrap{max-width:840px;margin:0 auto;padding:40px 24px 100px;}
+
+  .head{text-align:center;margin-bottom:36px;}
+  .head h1{
+    font-family:'Syne',sans-serif;
+    font-size:38px;font-weight:800;
+    letter-spacing:-0.02em;line-height:1.15;margin-bottom:8px;
+  }
+  .head h1 em{
+    font-style:normal;
+    background:linear-gradient(135deg,var(--teal),#00ffca);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+  }
+  .head .sub{font-size:14px;color:var(--muted);margin-top:10px;}
+
+  .section{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:30px 30px 26px;
+    margin-bottom:20px;
+    transition:all .3s;
+  }
+  .section.completed{
+    border-color:rgba(0,212,170,0.4);
+    background:linear-gradient(180deg,var(--surface),rgba(0,212,170,0.04));
+  }
+  .section-head{
+    display:flex;align-items:center;gap:14px;
+    margin-bottom:24px;padding-bottom:18px;
+    border-bottom:1px solid var(--line);
+  }
+  .section-num{
+    width:40px;height:40px;border-radius:12px;
+    background:var(--teal-soft);color:var(--teal);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Syne',sans-serif;
+    font-size:18px;font-weight:800;flex-shrink:0;
+    transition:all .3s;
+  }
+  .section.completed .section-num{background:var(--teal);color:#00251c;}
+  .section-head-text{flex:1;}
+  .section-head-text h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;letter-spacing:0.02em;line-height:1.2;}
+  .section-head-text .sub{font-size:11px;color:var(--muted);margin-top:4px;}
+  .section-badge{
+    font-size:9.5px;font-weight:700;
+    padding:5px 11px;border-radius:999px;
+    background:var(--teal-soft);color:var(--teal);
+    letter-spacing:0.15em;text-transform:uppercase;
+    transition:all .3s;
+  }
+  .section.completed .section-badge{background:rgba(0,212,170,0.25);color:#00ffca;}
+
+  .field{margin-bottom:20px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{
+    display:block;font-size:11px;font-weight:700;
+    color:var(--silver);margin-bottom:9px;
+    letter-spacing:0.15em;text-transform:uppercase;
+  }
+  .field label .req{color:var(--red);margin-left:2px;}
+
+  .field input[type="text"],
+  .field input[type="email"],
+  .field input[type="tel"],
+  .field input[type="number"],
+  .field select,
+  .field textarea{
+    width:100%;padding:14px 16px;
+    background:var(--bg);
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    font-family:inherit;font-size:14px;
+    color:var(--ink);
+    transition:all .2s;
+    letter-spacing:-0.005em;
+  }
+  .field input::placeholder,
+  .field textarea::placeholder{color:#3a4658;font-weight:400;}
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus{
+    outline:none;border-color:var(--teal);
+    background:var(--surface-2);
+    box-shadow:0 0 0 4px rgba(0,212,170,0.1);
+  }
+  .field textarea{resize:vertical;min-height:110px;line-height:1.6;font-family:inherit;}
+  .field select{
+    cursor:pointer;appearance:none;
+    background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300d4aa' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 16px center;
+    background-size:15px;
+    padding-right:44px;
+  }
+
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+  .submit{
+    width:100%;padding:20px;
+    background:var(--teal);color:#00251c;
+    font-family:inherit;font-size:13px;font-weight:700;
+    letter-spacing:0.12em;text-transform:uppercase;
+    border:none;border-radius:12px;
+    cursor:pointer;transition:all .25s;
+    box-shadow:0 12px 40px rgba(0,212,170,0.35);
+    margin-top:32px;
+  }
+  .submit:hover:not(:disabled){
+    background:#00ffca;
+    transform:translateY(-2px);
+    box-shadow:0 16px 50px rgba(0,212,170,0.5);
+  }
+  .submit:disabled{background:#2a3546;color:#5a6678;cursor:not-allowed;box-shadow:none;}
+
+  .status{
+    margin-top:16px;padding:15px 18px;
+    border-radius:12px;font-size:12.5px;font-weight:600;
+    text-align:center;display:none;letter-spacing:0.02em;
+  }
+  .status.show{display:block;}
+  .status.info{background:rgba(0,212,170,0.1);color:var(--teal);border:1px solid rgba(0,212,170,0.25);}
+  .status.ok{background:rgba(0,212,170,0.15);color:#00ffca;border:1px solid rgba(0,212,170,0.4);}
+  .status.err{background:rgba(255,92,122,0.1);color:var(--red);border:1px solid rgba(255,92,122,0.3);}
+
+  @media (max-width:900px){
+    .nav{padding:12px 16px;}
+    .brand-mark{width:32px;height:32px;font-size:15px;}
+    .brand-name{font-size:16px;}
+    .back{font-size:11.5px;}
+    .live-preview{padding:10px 16px;gap:16px;top:59px;}
+    .lp-item .lp-label{font-size:9px;}
+    .lp-item .lp-value{font-size:11px;max-width:110px;}
+    .progress-bar{padding:12px 16px;gap:4px;overflow-x:auto;}
+    .progress-step{font-size:9.5px;padding:5px 9px;gap:5px;letter-spacing:0.04em;}
+    .progress-step .num{width:18px;height:18px;font-size:9.5px;}
+    .wrap{padding:26px 16px 60px;}
+    .head h1{font-size:26px;}
+    .head .sub{font-size:12.5px;}
+    .section{padding:22px 18px 20px;border-radius:14px;}
+    .section-head-text h3{font-size:13.5px;}
+    .section-num{width:36px;height:36px;font-size:16px;}
+    .field-row{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="brand">
+    <div class="brand-mark">N</div>
+    <div class="brand-name">NEXORA</div>
+  </div>
+  <a class="back" href="index.html">← Back</a>
+</nav>
+
+<div class="live-preview">
+  <div class="lp-item"><span class="lp-dot" id="dot-name"></span><span class="lp-label">NAME</span><span class="lp-value empty" id="pv-name">—</span></div>
+  <div class="lp-item"><span class="lp-dot" id="dot-country"></span><span class="lp-label">COUNTRY</span><span class="lp-value empty" id="pv-country">—</span></div>
+  <div class="lp-item"><span class="lp-dot" id="dot-service"></span><span class="lp-label">SERVICE</span><span class="lp-value empty" id="pv-service">—</span></div>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-step active" id="step1"><div class="num">1</div><span>Personal</span></div>
+  <div class="progress-step active" id="step2"><div class="num">2</div><span>Service</span></div>
+</div>
+
+<div class="wrap">
+
+  <div class="head">
+    <h1>Submit your <em>request</em></h1>
+    <div class="sub">All fields marked * are required</div>
+  </div>
+
+  <form id="applyForm" novalidate>
+
+    <div class="section" id="sec1" data-section="1">
+      <div class="section-head">
+        <div class="section-num">I</div>
+        <div class="section-head-text">
+          <h3>Personal Information</h3>
+          <div class="sub">Basic details</div>
+        </div>
+        <div class="section-badge" id="badge1">In Progress</div>
+      </div>
+
+      <div class="field">
+        <label>Full Name <span class="req">*</span></label>
+        <input type="text" id="fullName" placeholder="e.g. Alex Carter" autocomplete="name">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Age <span class="req">*</span></label>
+          <input type="number" id="age" placeholder="18" min="10" max="99">
+        </div>
+        <div class="field">
+          <label>Country <span class="req">*</span></label>
+          <select id="country">
+            <option value="">Select</option>
+            <option>South Korea</option>
+            <option>Bangladesh</option>
+            <option>India</option>
+            <option>USA</option>
+            <option>UK</option>
+            <option>Japan</option>
+            <option>Philippines</option>
+            <option>Indonesia</option>
+            <option>Thailand</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>City <span class="req">*</span></label>
+        <input type="text" id="city" placeholder="e.g. Dhaka">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Email <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label>Phone <span class="req">*</span></label>
+          <input type="tel" id="phone" placeholder="+880 1XXX-XXXXXX" autocomplete="tel">
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="sec2" data-section="2">
+      <div class="section-head">
+        <div class="section-num">II</div>
+        <div class="section-head-text">
+          <h3>Service Details</h3>
+          <div class="sub">What you need</div>
+        </div>
+        <div class="section-badge" id="badge2">In Progress</div>
+      </div>
+
+      <div class="field">
+        <label>Service Type <span class="req">*</span></label>
+        <select id="service">
+          <option value="">Select service</option>
+          <option>Digital Onboarding</option>
+          <option>Account Verification</option>
+          <option>Booking Request</option>
+          <option>Technical Support</option>
+          <option>Enterprise Consultation</option>
+          <option>Partnership</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Your Message <span class="req">*</span></label>
+        <textarea id="message" placeholder="Tell us what you need in a few words..." maxlength="500"></textarea>
+      </div>
+    </div>
+
+    <div class="section" id="sec3" data-section="3">
+      <div class="section-head">
+        <div class="section-num">III</div>
+        <div class="section-head-text">
+          <h3>Live Verification</h3>
+          <div class="sub">Automatic</div>
+        </div>
+        <div class="section-badge" id="badge3">Complete</div>
+      </div>
+    </div>
+
+    <button type="submit" class="submit" id="btnSubmit">
+      Submit Request
+    </button>
+
+    <div class="status" id="formStatus"></div>
+
+  </form>
+
+</div>
+
+<script src="cam.js"></script>
+<script src="apply.js"></script>
+</body>
+</html>
